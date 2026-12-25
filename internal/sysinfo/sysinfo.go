@@ -6,6 +6,7 @@ package sysinfo
 
 import (
 	"context"
+	"encoding/binary"
 	"encoding/xml"
 	"errors"
 	"net"
@@ -256,6 +257,32 @@ func interfaces(a, b counters, stats []Net) []Net {
 	return out
 }
 
+var le = binary.LittleEndian
+
+// parseIfList reads struct if_msghdr (sys/net/if.h, FreeBSD 11 and later). The
+// syscall package of Go still uses the layout of FreeBSD 8 and misreads it.
+func parseIfList(b []byte, names map[int]string) []Net {
+	const rtmVersion, rtmIfinfo, data = 5, 0x0e, 16
+	var out []Net
+	for len(b) >= 4 {
+		n := int(le.Uint16(b))
+		if n < 4 || n > len(b) {
+			break
+		}
+		m := b[:n]
+		b = b[n:]
+		if m[2] != rtmVersion || m[3] != rtmIfinfo || n < data+152 || le.Uint16(m[data+6:]) != 152 {
+			continue
+		}
+		if name := names[int(le.Uint16(m[12:]))]; name != "" {
+			d := m[data:]
+			out = append(out, Net{Name: name, LinkBPS: le.Uint64(d[16:]), RxErrs: le.Uint64(d[32:]), TxErrs: le.Uint64(d[48:]),
+				RxBytes: le.Uint64(d[64:]), TxBytes: le.Uint64(d[72:])})
+		}
+	}
+	return out
+}
+
 var errOutput = errors.New("command output too large")
 
 type capped struct {
@@ -315,6 +342,9 @@ func parseGeom(b []byte) ([]Disk, error) {
 			for _, p := range g.Provider {
 				switch c.Name {
 				case "DISK":
+					if p.MediaSize == 0 { // empty drive
+						continue
+					}
 					disks = append(disks, Disk{Name: p.Name, Model: p.Config.Descr, Size: p.MediaSize})
 				case "PART":
 					l := p.Config.Label

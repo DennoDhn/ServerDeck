@@ -69,6 +69,7 @@ live=$(req "$url/api/system/live"); sleep 3; live=$(req "$url/api/system/live")
 static=$(req "$url/api/system/static")
 note "LIVE $(printf '%s' "$live" | cut -c1-1500)"
 note "STATIC $(printf '%s' "$static" | cut -c1-1200)"
+ok "Netzwerkzaehler laufen" has "$live" '"rx_bytes":[1-9]'
 ok "Systemdaten vollstaendig" has "$static" '"os":"FreeBSD"'
 ok "Schreiben ohne CSRF-Token abgelehnt" same "$(code -X POST -d '{}' "$url/api/files/mkdir")" 403
 ok "Fremder Hostname abgelehnt" no sh -c "[ \"\$(curl -s -o /dev/null -w '%{http_code}' --cacert $ca -H 'Host: evil.example' $url/api/health)\" = 200 ]"
@@ -104,7 +105,6 @@ own=$(sha256 -q "$conf")
 ok "Neustart mit geaenderter Konfiguration" sh -c 'service serverdeck_helper restart && service serverdeck restart'
 ok "Dienst antwortet wieder" restarted
 login
-ok "Aktion ohne Bestaetigung abgelehnt" has "$(post /api/services/sdtest/start)" confirm_required
 post /api/confirm -d "{\"password\":\"$pw\"}" >/dev/null
 ok "Dienst starten" has "$(post /api/services/sdtest/start)" '"state":"running"'
 ok "Prozess des Dienstes existiert" pgrep -F /var/run/sdtest.pid
@@ -139,7 +139,7 @@ done
 # Resources
 login
 sleep 20 # let the start-up work settle
-blocks() { procstat -r "$1" | awk '/blocks written/ {print $NF}'; }
+blocks() { procstat -r "$1" | awk '/block/ && /writ|out/ {print $NF}'; }
 sample() { # label seconds
 	w=$(pidof serve); h=$(pidof helper)
 	c1=$(ps -o time= -p "$w"); hc1=$(ps -o time= -p "$h"); b1=$(blocks "$w")

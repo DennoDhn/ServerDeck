@@ -30,6 +30,22 @@ func TestParsePkgVersion(t *testing.T) {
 	}
 }
 
+func TestParseIfList(t *testing.T) {
+	m := make([]byte, 16+152+24)
+	le.PutUint16(m, uint16(len(m)))
+	m[2], m[3] = 5, 0x0e
+	le.PutUint16(m[12:], 1)
+	le.PutUint16(m[22:], 152)
+	for i, v := range []uint64{1e9, 10, 1, 20, 2, 0, 3000, 4000} { // baudrate, packets, errors, packets, errors, collisions, bytes
+		le.PutUint64(m[32+8*i:], v)
+	}
+	other := []byte{8, 0, 5, 0x0c, 0, 0, 0, 0}
+	n := parseIfList(append(append(append([]byte{}, m...), other...), m[:50]...), map[int]string{1: "re0"})
+	if len(n) != 1 || n[0].Name != "re0" || n[0].LinkBPS != 1e9 || n[0].RxErrs != 1 || n[0].TxErrs != 2 || n[0].RxBytes != 3000 || n[0].TxBytes != 4000 {
+		t.Fatalf("%+v", n)
+	}
+}
+
 func TestUsage(t *testing.T) {
 	if p, _ := usage(counters{}, counters{}); p != nil {
 		t.Fatal("no data must stay nil")
@@ -71,6 +87,13 @@ func TestRealSystem(t *testing.T) {
 		}
 		if !root || len(l.Net) == 0 || s.CPUModel == "" || s.Userland == "" || len(s.Disks) == 0 || s.Disks[0].Size == 0 {
 			t.Errorf("incomplete FreeBSD data: fs=%+v net=%+v static=%+v", l.FS, l.Net, s)
+		}
+		var rx uint64
+		for _, n := range l.Net {
+			rx += n.RxBytes
+		}
+		if rx == 0 {
+			t.Errorf("no traffic counted: %+v", l.Net)
 		}
 		o, err := OutdatedPackages(context.Background())
 		t.Logf("outdated: %+v %v", o, err)

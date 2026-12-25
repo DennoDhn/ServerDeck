@@ -1,22 +1,17 @@
-//lint:file-ignore SA1019 golang.org/x/net/route does not expose the traffic counters
-
 package sysinfo
 
 import (
 	"context"
-	"encoding/binary"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
-	"syscall"
 	"time"
 
 	"golang.org/x/sys/unix"
 )
-
-var le = binary.LittleEndian
 
 const cpuStates, idleState = 5, 4 // sys/resource.h: user, nice, sys, intr, idle
 
@@ -56,40 +51,20 @@ func cpuCount() int {
 
 // ifStats reads link counters from the routing sysctl, as netstat -i does.
 func ifStats() []Net {
-	rib, err := syscall.RouteRIB(syscall.NET_RT_IFLIST, 0)
+	const iflist = 3 // NET_RT_IFLIST
+	b, err := unix.SysctlRaw("net.routetable", 0, 0, iflist, 0)
 	if err != nil {
 		return nil
 	}
-	msgs, err := syscall.ParseRoutingMessage(rib)
+	ifs, err := net.Interfaces()
 	if err != nil {
 		return nil
 	}
-	var out []Net
-	for _, m := range msgs {
-		im, ok := m.(*syscall.InterfaceMessage)
-		if !ok {
-			continue
-		}
-		sas, err := syscall.ParseRoutingSockaddr(im)
-		if err != nil {
-			continue
-		}
-		for _, sa := range sas {
-			dl, ok := sa.(*syscall.SockaddrDatalink)
-			if !ok || int(dl.Nlen) > len(dl.Data) {
-				continue
-			}
-			b := make([]byte, dl.Nlen)
-			for i := range b {
-				b[i] = byte(dl.Data[i])
-			}
-			d := im.Header.Data
-			out = append(out, Net{Name: string(b), LinkBPS: uint64(d.Baudrate),
-				RxBytes: uint64(d.Ibytes), TxBytes: uint64(d.Obytes), RxErrs: uint64(d.Ierrors), TxErrs: uint64(d.Oerrors)})
-			break
-		}
+	names := map[int]string{}
+	for _, i := range ifs {
+		names[i.Index] = i.Name
 	}
-	return out
+	return parseIfList(b, names)
 }
 
 func platformLive(l *Live) {

@@ -5,9 +5,11 @@ package services
 import (
 	"context"
 	"errors"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/DennoDhn/ServerDeck/internal/config"
@@ -74,8 +76,27 @@ func Act(ctx context.Context, name, action string) (string, error) {
 	return call(ctx, 90*time.Second, name, "one"+action)
 }
 
-// Enabled lists the rc.d scripts that are switched on.
+var enabled struct {
+	sync.Mutex
+	key   string
+	names []string
+}
+
+// Enabled lists the rc.d scripts that are switched on. "service -e" starts a
+// process per script and writes a warning to syslog for every variable without
+// a valid value, so the answer is kept until something it depends on changes.
 func Enabled(ctx context.Context) ([]string, error) {
+	enabled.Lock()
+	defer enabled.Unlock()
+	key := ""
+	for _, p := range []string{Bin, "/etc/defaults/rc.conf", "/etc/rc.conf", "/etc/rc.conf.local", "/etc/rc.conf.d", "/usr/local/etc/rc.conf.d", "/usr/local/etc/rc.d"} {
+		if st, err := os.Stat(p); err == nil {
+			key += p + st.ModTime().String()
+		}
+	}
+	if enabled.names != nil && enabled.key == key {
+		return enabled.names, nil
+	}
 	out, err := call(ctx, 20*time.Second, "-e")
 	if err != nil {
 		return nil, err
@@ -86,5 +107,6 @@ func Enabled(ctx context.Context) ([]string, error) {
 			names = append(names, n)
 		}
 	}
+	enabled.key, enabled.names = key, names
 	return names, nil
 }

@@ -63,11 +63,10 @@ async function open(opt = {}, user = 'anna') {
   const ctx = await browser.newContext({ locale: 'de-DE', acceptDownloads: true, ...sizes['iphone-15'], ...opt });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
-  // Playwright injects a style sheet for screenshots, which the CSP rightly blocks in WebKit.
-  let shooting = false;
-  const shot = page.screenshot.bind(page);
-  page.screenshot = async (o) => { shooting = true; try { return await shot(o); } finally { setTimeout(() => { shooting = false; }, 100); } };
-  page.on('console', (m) => { if (!shooting && /Content Security Policy|TypeError|ReferenceError/.test(m.text())) problems.push(m.text()); });
+  // For screenshots in WebKit, Playwright injects a style sheet that our CSP blocks.
+  // Without pictures, every CSP message in that engine is our own fault.
+  if (engine === 'webkit' && !process.env.SHOTS) page.screenshot = async () => {};
+  page.on('console', (m) => { if (/Content Security Policy|TypeError|ReferenceError/.test(m.text())) problems.push(m.text()); });
   await page.goto(base);
   if (user) await login(page, user);
   return { ctx, page };

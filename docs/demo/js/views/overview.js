@@ -26,7 +26,7 @@ function attention(l, s) {
 
 const net = (n) => h('div', { class: 'net' }, h('h3', {}, n.name, ' ', status(n.up ? 'ok' : 'stopped', n.up ? 'verbunden' : 'getrennt')),
   rows(row('Empfang', rate(n.rx_rate)), row('Versand', rate(n.tx_rate)), n.link_bps > 0 && row('Verbindung', linkSpeed(n.link_bps)), row('Adressen', n.addrs.join(', ') || 'keine'),
-    row('Seit Start', `${bytes(n.rx_bytes)} empfangen, ${bytes(n.tx_bytes)} gesendet`), n.rx_errors + n.tx_errors > 0 && row('Fehler', `${n.rx_errors} / ${n.tx_errors}`)));
+    row('Seit Start', n.rx_rate == null && !n.rx_bytes && !n.tx_bytes ? null : `${bytes(n.rx_bytes)} empfangen, ${bytes(n.tx_bytes)} gesendet`), n.rx_errors + n.tx_errors > 0 && row('Fehler', `${n.rx_errors} / ${n.tx_errors}`)));
 
 function live(l, s) {
   const nets = (l.net || []).filter((n) => n.up || n.addrs.length), idle = (l.net || []).filter((n) => !nets.includes(n));
