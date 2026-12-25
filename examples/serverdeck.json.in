@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "run_as": "serverdeck",
+  "listen": ["@LISTEN@"],
+  "hostnames": [@HOSTS@],
+  "tls": {
+    "cert": "/usr/local/etc/serverdeck/tls/server.crt",
+    "key": "/usr/local/etc/serverdeck/tls/server.key",
+    "ca": "/usr/local/etc/serverdeck/tls/ca.crt"
+  },
+  "data_dir": "/var/db/serverdeck",
+  "log_dir": "/var/log/serverdeck",
+  "helper_socket": "/var/run/serverdeck/helper.sock",
+  "ssh": { "host": "@ADDR@", "port": 22 },
+  "roots": [
+    { "id": "projekte", "name": "Projekte", "path": "/var/db/serverdeck/projects", "writable": true }
+  ],
+  "services": [
+    { "name": "sshd", "label": "SSH-Zugang" }
+  ],
+  "logs": [
+    { "id": "system", "name": "Systemmeldungen", "path": "/var/log/messages" },
+    { "id": "auth", "name": "Anmeldungen", "path": "/var/log/auth.log" },
+    { "id": "boot", "name": "Systemstart", "path": "/var/run/dmesg.boot" }
+  ],
+  "backup": {
+    "keep": 7,
+    "max_total_mb": 1024,
+    "sets": [],
+    "schedule": { "enabled": false, "time": "04:20", "sets": ["serverdeck"] }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "run_as": "serverdeck",
+  "listen": ["192.168.178.20:8443"],
+  "hostnames": ["192.168.178.20", "server.fritz.box"],
+  "allowed_networks": ["127.0.0.0/8", "192.168.178.0/24"],
+  "tls": {
+    "cert": "/usr/local/etc/serverdeck/tls/server.crt",
+    "key": "/usr/local/etc/serverdeck/tls/server.key",
+    "ca": "/usr/local/etc/serverdeck/tls/ca.crt"
+  },
+  "data_dir": "/var/db/serverdeck",
+  "log_dir": "/var/log/serverdeck",
+  "helper_socket": "/var/run/serverdeck/helper.sock",
+  "ssh": { "user": "admin", "host": "192.168.178.20", "port": 22 },
+  "modules": { "workflows": true },
+  "roots": [
+    { "id": "spiel", "name": "Spielserver", "path": "/srv/game", "writable": true },
+    { "id": "web", "name": "Webseite", "path": "/usr/local/www/site", "writable": false }
+  ],
+  "services": [
+    { "name": "sshd", "label": "SSH-Zugang" },
+    { "name": "mysql-server", "label": "Datenbank", "actions": ["restart"] },
+    { "name": "nginx", "label": "Webserver", "actions": ["start", "stop", "restart"] }
+  ],
+  "logs": [
+    { "id": "system", "name": "Systemmeldungen", "path": "/var/log/messages" },
+    { "id": "spiel", "name": "Spielserver", "path": "/srv/game/log/server.log" }
+  ],
+  "backup": {
+    "keep": 7,
+    "max_total_mb": 2048,
+    "sets": [{ "id": "spielconf", "name": "Spielkonfiguration", "root": "spiel", "paths": ["conf", "share/locale"] }],
+    "schedule": { "enabled": true, "time": "04:20", "sets": ["serverdeck", "spielconf"] }
+  },
+  "limits": { "upload_mb": 1024, "edit_kb": 1024, "min_free_mb": 2048, "versions_mb": 256, "versions_per_file": 20, "memory_mb": 64 },
+  "session": { "idle_minutes": 30, "max_hours": 12 }
+}

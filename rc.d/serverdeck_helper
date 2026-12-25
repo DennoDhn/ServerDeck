@@ -1,0 +1,28 @@
+#!/bin/sh
+
+# PROVIDE: serverdeck_helper
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+#
+# Privileged helper of ServerDeck. Optional: without it ServerDeck cannot
+# control services, read root-only logs or renew its certificate.
+#   serverdeck_helper_enable="YES"
+
+. /etc/rc.subr
+
+name="serverdeck_helper"
+desc="ServerDeck privileged helper"
+rcvar="serverdeck_helper_enable"
+
+load_rc_config $name
+: ${serverdeck_helper_enable:="NO"}
+: ${serverdeck_helper_config:="/usr/local/etc/serverdeck/serverdeck.json"}
+
+pidfile="/var/run/serverdeck_helper.pid"
+procname="/usr/sbin/daemon"
+command="/usr/sbin/daemon"
+serverdeck_helper_bin="/usr/local/libexec/serverdeck/current/serverdeck"
+command_args="-c -r -R 10 -S -T serverdeck_helper -P ${pidfile} ${serverdeck_helper_bin} -config ${serverdeck_helper_config} helper"
+required_files="${serverdeck_helper_config}"
+
+run_rc_command "$1"

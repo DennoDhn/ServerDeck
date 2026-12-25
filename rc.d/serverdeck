@@ -1,0 +1,40 @@
+#!/bin/sh
+
+# PROVIDE: serverdeck
+# REQUIRE: LOGIN NETWORKING serverdeck_helper
+# KEYWORD: shutdown
+#
+# Add to /etc/rc.conf (done by install.sh):
+#   serverdeck_enable="YES"
+#   serverdeck_config="/usr/local/etc/serverdeck/serverdeck.json"
+#   serverdeck_nice="5"      lower priority than e.g. a game server
+
+. /etc/rc.subr
+
+name="serverdeck"
+desc="ServerDeck web service"
+rcvar="serverdeck_enable"
+
+load_rc_config $name
+: ${serverdeck_enable:="NO"}
+: ${serverdeck_config:="/usr/local/etc/serverdeck/serverdeck.json"}
+: ${serverdeck_nice:="5"}
+# Not called serverdeck_user: rc.subr would then start daemon(8) through su.
+: ${serverdeck_runas:="serverdeck"}
+
+pidfile="/var/run/serverdeck.pid"
+procname="/usr/sbin/daemon"
+command="/usr/sbin/daemon"
+serverdeck_bin="/usr/local/libexec/serverdeck/current/serverdeck"
+command_args="-c -r -R 10 -S -T serverdeck -u ${serverdeck_runas} -P ${pidfile} ${serverdeck_bin} -config ${serverdeck_config} serve"
+required_files="${serverdeck_config}"
+start_precmd="serverdeck_precmd"
+extra_commands="health"
+health_cmd="${serverdeck_bin} -config ${serverdeck_config} health"
+
+serverdeck_precmd()
+{
+	${serverdeck_bin} -config "${serverdeck_config}" config check >/dev/null
+}
+
+run_rc_command "$1"
