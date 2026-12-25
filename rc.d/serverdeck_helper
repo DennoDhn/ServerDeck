@@ -22,7 +22,7 @@ pidfile="/var/run/serverdeck_helper.pid"
 procname="/usr/sbin/daemon"
 command="/usr/sbin/daemon"
 serverdeck_helper_bin="/usr/local/libexec/serverdeck/current/serverdeck"
-command_args="-c -r -R 10 -S -T serverdeck_helper -P ${pidfile} ${serverdeck_helper_bin} -config ${serverdeck_helper_config} helper"
+command_args="-c -f -r -R 10 -S -T serverdeck_helper -P ${pidfile} ${serverdeck_helper_bin} -config ${serverdeck_helper_config} helper"
 required_files="${serverdeck_helper_config}"
 
 run_rc_command "$1"

@@ -38,11 +38,12 @@ Ein bestandener Linux-Test zählt hier nie als FreeBSD-Test.
 | Projektseite und Demo | nein | Chromium und WebKit | nicht nötig |
 | arm64 | nur Übersetzung | nein | offen |
 
-In der FreeBSD-VM bestehen je Version 73 von 73 Prüfungen, darunter alle Go-Tests, dort nativ ausgeführt. WebKit ist die Engine von Safari, unter Linux aber nicht Safari auf iOS. Die Browsertests simulieren an einer Stelle Antworten, weil es unter Linux kein `service(8)` gibt: bei der Bestätigung einer Dienstaktion. Der echte Weg wird in der FreeBSD-VM geprüft, dort ohne Browser.
+In der FreeBSD-VM bestehen je Version 75 von 75 Prüfungen, darunter alle Go-Tests, dort nativ ausgeführt. WebKit ist die Engine von Safari, unter Linux aber nicht Safari auf iOS. Die Browsertests simulieren an einer Stelle Antworten, weil es unter Linux kein `service(8)` gibt: bei der Bestätigung einer Dienstaktion. Der echte Weg wird in der FreeBSD-VM geprüft, dort ohne Browser.
 
 ## Fehler, die erst FreeBSD und WebKit gezeigt haben
 
 - Die Netzwerkzähler standen auf 0. Das `syscall`-Paket von Go liest die Struktur von FreeBSD 8. ServerDeck wertet sie jetzt selbst aus.
+- Die Dienste hielten nach dem Start die Ausgabe der aufrufenden Sitzung offen. Eine Installation über eine Pipe wäre dadurch nie zu Ende gegangen. `daemon -f` behebt das, ein eigener Test prüft es.
 - `service -e` schreibt für jede unvollständige rc.conf-Variable eine Warnung ins Systemprotokoll. ServerDeck fragt jetzt nur noch nach Änderungen.
 - WebKit zeigte beim ersten Besuch den Hinweis auf eine neue Version, und er verdeckte die Schaltfläche „Speichern“.
 

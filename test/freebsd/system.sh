@@ -52,6 +52,9 @@ unpack 0.1.0
 ok "Pruefmodus veraendert nichts" sh -c "sh '$t/0.1.0/install.sh' -c && [ ! -e /usr/local/libexec/serverdeck ] && [ ! -e /usr/local/etc/serverdeck ]"
 ok "Installation" sh -c "printf '%s\n' '$pw' | SERVERDECK_ADMIN=tester sh '$t/0.1.0/install.sh' -y"
 cp "$t/out" "$t/install.log"
+# shellcheck disable=SC2016
+ok "Dienste halten die aufrufende Sitzung nicht offen" timeout 30 sh -c 'x=$(service serverdeck_helper restart; service serverdeck restart); echo "$x"'
+ok "Dienst antwortet nach dem Neustart" restarted
 ok "Webdienst und Helper laufen" sh -c 'service serverdeck status && service serverdeck_helper status'
 ok "Webdienst laeuft nicht als root" same "$(ps -o user= -p "$(pidof serve)" | tr -d ' ')" serverdeck
 ok "Helper laeuft als root" same "$(ps -o user= -p "$(pidof helper)" | tr -d ' ')" root
