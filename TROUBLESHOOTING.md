@@ -15,6 +15,7 @@ Meldungen beim Start stehen im Systemprotokoll: `grep serverdeck /var/log/messag
 | Safari: „Server nicht gefunden“ | iPhone im falschen WLAN, Gastnetz oder VPN, oder die LAN-Adresse hat sich geändert. `ifconfig` mit `listen` in der Konfiguration vergleichen. |
 | Neue LAN-Adresse | `listen` und `hostnames` anpassen, `serverdeck cert issue -new-ca`, beide Dienste neu starten, auf dem iPhone das alte Profil entfernen und das neue laden. Besser: Adresse im Router fest vergeben. |
 | Safari: „Verbindung ist nicht privat“ | Profil nicht installiert oder Schritt „Zertifikatsvertrauenseinstellungen“ fehlt. Auch die Uhrzeit von Server und iPhone prüfen. |
+| iOS nimmt das Profil nicht an oder warnt trotz Vertrauen | Zertifikat aus einer eigenen CA verwenden: `tls.cert` und `tls.key` darauf zeigen lassen, `tls.ca` leer lassen, beide Dienste neu starten. Bitte melde den Fall mit iOS-Version als Issue. |
 | `x509: certificate has expired` | Der Helper erneuert 30 Tage vor Ablauf. Ohne Helper: `serverdeck cert issue && service serverdeck restart`. Das Profil auf dem iPhone bleibt gültig. |
 | „Unbekannter Hostname“ | Der aufgerufene Name fehlt in `hostnames`. Ergänzen, `serverdeck cert issue -new-ca`, beide Dienste neu starten und das neue Profil auf dem iPhone laden. Die alte Zertifizierungsstelle darf für neue Namen absichtlich nicht unterschreiben. |
 | Dienst startet nicht, `config check` meldet einen Fehler | Die Meldung nennt Feld und Grund. Unbekannte Felder sind absichtlich ein Fehler, damit Tippfehler auffallen. |
