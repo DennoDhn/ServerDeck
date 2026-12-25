@@ -10,7 +10,7 @@ epoch=${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct)}
 build=$(mktemp -d)
 trap 'rm -rf "${build:?}"' EXIT
 mkdir dist
-for arch in amd64 arm64; do
+for arch in ${ARCHS:-amd64 arm64}; do
 	n=serverdeck-$version-freebsd-$arch
 	mkdir -p "$build/$n/bin" "$build/$n/scripts"
 	CGO_ENABLED=0 GOOS=freebsd GOARCH=$arch go build -trimpath -buildvcs=false \

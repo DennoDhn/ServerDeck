@@ -1,0 +1,109 @@
+name: CI
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "23 4 * * 1" # new vulnerabilities appear without a commit
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version: "1.27.x" }
+      - name: Format
+        run: test -z "$(gofmt -l .)" || { gofmt -d .; exit 1; }
+      - name: Module files
+        run: go mod verify && go mod tidy -diff
+      - name: Vet (Linux and FreeBSD)
+        run: go vet ./... && GOOS=freebsd go vet ./... && GOOS=freebsd GOARCH=arm64 go vet ./...
+      - name: Tests with race detector (Linux)
+        run: go test -race ./...
+      - name: Fuzzing
+        run: |
+          grep -rl 'func Fuzz' internal | while read -r f; do
+            for n in $(sed -n 's/^func \(Fuzz[A-Za-z0-9]*\).*/\1/p' "$f"); do go test "./$(dirname "$f")" -run '^$' -fuzz "^$n\$" -fuzztime 20s; done
+          done
+      - name: Staticcheck
+        run: |
+          go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+          staticcheck -checks 'all,-ST1000,-ST1003,-ST1005,-ST1016,-ST1020,-ST1021,-ST1022' ./...
+          GOOS=freebsd staticcheck -checks 'all,-ST1000,-ST1003,-ST1005,-ST1016,-ST1020,-ST1021,-ST1022' ./...
+      - name: Known vulnerabilities
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          GOOS=freebsd govulncheck ./...
+
+  repo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version: "1.27.x" }
+      - name: Secret scan over the whole history
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.30.1
+          gitleaks git --no-banner --redact .
+      - name: Shell scripts
+        run: shellcheck -x -P SCRIPTDIR install.sh scripts/*.sh test/*.sh test/freebsd/*.sh
+      - name: Public demo matches the application
+        run: sh scripts/demo.sh && git diff --exit-code -- docs
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { engine: [chromium, webkit] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version: "1.27.x" }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - run: npm ci --prefix test/e2e
+      - run: npx --prefix test/e2e playwright install --with-deps ${{ matrix.engine }}
+      - name: Browser tests
+        run: |
+          set -o pipefail
+          BROWSER=${{ matrix.engine }} node test/e2e/run.cjs 2>&1 | tee browser.txt
+      - if: always()
+        run: sh test/annotate.sh "Browser ${{ matrix.engine }}" browser.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "screenshots-${{ matrix.engine }}", path: test/e2e/out, retention-days: 14, if-no-files-found: ignore }
+
+  freebsd:
+    # A real FreeBSD kernel in a virtual machine: installs, updates, rolls back
+    # and removes ServerDeck and runs the Go tests natively.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { release: ["14.5", "15.1"] }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version: "1.27.x" }
+      - run: sh test/freebsd/build.sh
+      - uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: ${{ matrix.release }}
+          mem: 4096
+          cpu: 4
+          prepare: pkg install -y curl
+          run: SD_DISPOSABLE=yes sh test/freebsd/system.sh "$PWD/build/dist" "$PWD/freebsd.txt"
+      - if: always()
+        run: sh test/annotate.sh "FreeBSD ${{ matrix.release }}" freebsd.txt
