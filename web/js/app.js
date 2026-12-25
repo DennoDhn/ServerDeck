@@ -171,7 +171,7 @@ window.addEventListener('pageshow', (e) => e.persisted && wake());
 if (!api.DEMO && 'serviceWorker' in navigator && window.isSecureContext) {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
     const offer = (w) => {
-      if (!navigator.serviceWorker.controller || document.querySelector('.update')) return;
+      if (document.querySelector('.update')) return;
       document.body.append(h('div', { class: 'update', role: 'status' }, h('span', {}, 'Eine neue Version der Oberfläche ist bereit.'),
         button('Neu laden', async () => {
           if (guard && !(await guard())) return;
@@ -179,8 +179,9 @@ if (!api.DEMO && 'serviceWorker' in navigator && window.isSecureContext) {
           w.postMessage('activate');
         }, { kind: 'primary' })));
     };
-    if (reg.waiting) offer(reg.waiting);
+    if (reg.waiting && reg.active) offer(reg.waiting);
     reg.addEventListener('updatefound', () => {
+      if (!reg.active) return; // first installation, nothing to replace
       const w = reg.installing;
       w.addEventListener('statechange', () => w.state === 'installed' && offer(w));
     });

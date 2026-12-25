@@ -78,6 +78,7 @@ jobs:
         run: |
           set -o pipefail
           BROWSER=${{ matrix.engine }} node test/e2e/run.cjs 2>&1 | tee browser.txt
+          BROWSER=${{ matrix.engine }} node test/e2e/demo.cjs 2>&1 | tee -a browser.txt
       - if: always()
         run: sh test/annotate.sh "Browser ${{ matrix.engine }}" browser.txt
       - if: always()
@@ -104,6 +105,8 @@ jobs:
           mem: 4096
           cpu: 4
           prepare: pkg install -y curl
-          run: SD_DISPOSABLE=yes sh test/freebsd/system.sh "$PWD/build/dist" "$PWD/freebsd.txt"
+          run: SD_DISPOSABLE=yes sh test/freebsd/system.sh "$PWD/build/dist" "$PWD/freebsd.txt" || true # the report comes back only after success
       - if: always()
         run: sh test/annotate.sh "FreeBSD ${{ matrix.release }}" freebsd.txt
+      - name: Result
+        run: grep -q ', 0 fehlgeschlagen$' freebsd.txt

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>ServerDeck</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Einen FreeBSD-Server vom iPhone aus verwalten: im eigenen Netz, ohne Cloud, in einem einzigen kleinen Programm.">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="demo/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header class="wrap top">
+  <strong><img src="demo/icons/icon.svg" alt="" width="32" height="32">ServerDeck</strong>
+  <a href="https://github.com/DennoDhn/ServerDeck">Quelltext auf GitHub</a>
+</header>
+<main>
+<section class="wrap hero">
+  <div>
+    <h1>Der Server steht im Schrank. Die Verwaltung liegt in der Hand.</h1>
+    <p>ServerDeck verwaltet einen FreeBSD-Server vom iPhone aus. Es läuft auf dem Server selbst, ist nur im eigenen Netz erreichbar und braucht weder Cloud noch Abo noch einen eingeschalteten PC.</p>
+    <p class="act"><a class="btn" href="demo/">Demo öffnen</a> <a href="https://github.com/DennoDhn/ServerDeck/blob/main/INSTALLATION.md">Installation</a></p>
+    <p class="fine">Die Demo zeigt erfundene Beispieldaten und ist mit keinem Server verbunden.</p>
+  </div>
+  <picture><source srcset="img/uebersicht-dunkel.png" media="(prefers-color-scheme: dark)"><img src="img/uebersicht-hell.png" width="390" height="844" alt="Übersicht der Demo auf dem iPhone mit Auslastung, Arbeitsspeicher und Temperatur"></picture>
+</section>
+
+<section class="wrap">
+  <h2>Was du damit machst</h2>
+  <dl class="tasks">
+    <div><dt>Nachsehen</dt><dd>CPU, Speicher, Temperatur, Netz, Datenträger, Pakete. Was der Server nicht liefert, steht als „nicht verfügbar“ da.</dd></div>
+    <div><dt>Eingreifen</dt><dd>Freigegebene Dienste starten, stoppen, neu starten. SSH und andere kritische Dienste bleiben gesperrt.</dd></div>
+    <div><dt>Dateien bearbeiten</dt><dd>Hochladen aus der Dateien-App, Konfigurationen ändern, frühere Fassungen zurückholen. Nur in freigegebenen Verzeichnissen.</dd></div>
+    <div><dt>Anleitungen abarbeiten</dt><dd>Eine Antwort von ChatGPT oder Claude wird zur Checkliste mit kopierbaren Befehlen. Ausgeführt wird in deiner SSH-App, nie von ServerDeck.</dd></div>
+    <div><dt>Fehler finden</dt><dd>Protokolle filtern und als Bericht ausgeben. Bekannte Muster von Zugangsdaten werden vorher entfernt.</dd></div>
+    <div><dt>Sichern</dt><dd>Konfigurationen von Hand oder nach Zeitplan sichern, prüfen und einzeln wiederherstellen.</dd></div>
+  </dl>
+</section>
+
+<section class="band"><div class="wrap split">
+  <div>
+    <h2>Getrennte Rechte</h2>
+    <p>Der Webdienst läuft ohne root. Für die wenigen Aktionen, die root brauchen, gibt es einen eigenen Helper. Er kennt fünf feste Aufträge, prüft jeden gegen eine Konfiguration, die nur root ändern kann, und nimmt weder Befehle noch Pfade entgegen.</p>
+    <p><a href="https://github.com/DennoDhn/ServerDeck/blob/main/SECURITY.md">Bedrohungsmodell und Grenzen</a></p>
+  </div>
+  <ol class="chain">
+    <li><strong>iPhone</strong><span>HTTPS mit eigener Zertifizierungsstelle, Passwort und Einmalcode</span></li>
+    <li><strong>Webdienst</strong><span>Benutzer „serverdeck“, nur freigegebene Verzeichnisse</span></li>
+    <li><strong>Helper</strong><span>root, fünf feste Aufträge, lokaler Socket</span></li>
+    <li><strong>FreeBSD</strong><span>service, rc.d, Systemprotokolle</span></li>
+  </ol>
+</div></section>
+
+<section class="wrap">
+  <h2>Klein genug für einen Mini-PC</h2>
+  <p>Entwickelt für einen Intel Pentium N4200 mit 4 GB Arbeitsspeicher und 32 GB eMMC. Ein Programm, keine Datenbank, kein Docker, kein Node auf dem Server.</p>
+  <!-- MESSWERTE -->
+</section>
+
+<section class="wrap">
+  <h2>Stand</h2>
+  <p>Version 0.1 ist eine Vorabversion. Installation, Update, Rückkehr zur alten Version und Deinstallation werden bei jeder Änderung auf FreeBSD in einer virtuellen Maschine geprüft. Was auf echter Hardware und einem echten iPhone noch aussteht, listet der <a href="https://github.com/DennoDhn/ServerDeck/blob/main/TESTING.md">Testbericht</a> auf.</p>
+</section>
+</main>
+<footer class="wrap"><p>BSD-2-Clause-Lizenz. Diese Seite lädt nichts von Dritten und setzt keine Cookies.</p></footer>
+</body>
+</html>

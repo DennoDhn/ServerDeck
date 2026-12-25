@@ -1,3 +1,5 @@
+//lint:file-ignore SA1019 golang.org/x/net/route does not expose the traffic counters
+
 package sysinfo
 
 import (

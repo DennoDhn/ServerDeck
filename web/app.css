@@ -188,8 +188,8 @@ tbody th { font-weight: 600; max-width: 45vw; overflow: hidden; text-overflow: e
 .log { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
 .log li { padding: 4px 14px 10px; border-top: 1px solid var(--line); }
 .log li:first-child { border-top: 0; }
-.log-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: .84rem; color: var(--soft); }
-.log-head .btn { margin-left: auto; }
+.log-head { position: relative; min-height: 44px; padding-right: 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: .84rem; color: var(--soft); }
+.log-head .btn { position: absolute; top: 0; right: 0; }
 .log p { font: 13.5px/1.5 var(--mono); }
 
 .state { display: grid; justify-items: center; gap: 10px; padding: 32px 16px; text-align: center; color: var(--soft); }
@@ -216,4 +216,4 @@ dialog::backdrop { background: rgb(8 12 18 / .55); }
 
 #toasts { position: fixed; z-index: 40; inset: auto 12px calc(var(--tab) + var(--sb) + 12px); display: grid; gap: 8px; justify-items: center; pointer-events: none; }
 .toast { display: flex; gap: 9px; align-items: center; max-width: 520px; padding: 11px 15px; background: var(--ink); color: var(--bg); border-radius: var(--r); font-size: .95rem; }
-.update { position: fixed; z-index: 20; inset: calc(10px + var(--st)) 12px auto; margin: 0 auto; max-width: 520px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--panel); border: 1px solid var(--act); border-radius: var(--r); }
+.update { position: fixed; z-index: 20; inset: auto 12px calc(var(--tab) + 10px + var(--sb)); margin: 0 auto; max-width: 520px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--panel); border: 1px solid var(--act); border-radius: var(--r); }

@@ -1,0 +1,6 @@
+.demo-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 6px; background: var(--act); color: var(--act-ink); font-size: 14px; font-weight: 600; text-align: center; }
+.demo-bar a { color: inherit; }
+@media (min-width: 900px), (orientation: landscape) and (max-height: 500px) {
+  .demo-bar { position: sticky; top: 0; z-index: 12; height: 34px; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; padding-block: 5px; }
+  .nav { top: 34px; }
+}
