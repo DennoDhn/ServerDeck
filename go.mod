@@ -2,6 +2,8 @@ module github.com/DennoDhn/ServerDeck
 
 go 1.26.0
 
+toolchain go1.27.5
+
 require (
 	github.com/pquerna/otp v1.5.0
 	golang.org/x/crypto v0.62.0

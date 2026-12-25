@@ -16,7 +16,7 @@ Meldungen beim Start stehen im Systemprotokoll: `grep serverdeck /var/log/messag
 | Neue LAN-Adresse | `listen` und `hostnames` anpassen, `serverdeck cert issue -new-ca`, beide Dienste neu starten, auf dem iPhone das alte Profil entfernen und das neue laden. Besser: Adresse im Router fest vergeben. |
 | Safari: „Verbindung ist nicht privat“ | Profil nicht installiert oder Schritt „Zertifikatsvertrauenseinstellungen“ fehlt. Auch die Uhrzeit von Server und iPhone prüfen. |
 | `x509: certificate has expired` | Der Helper erneuert 30 Tage vor Ablauf. Ohne Helper: `serverdeck cert issue && service serverdeck restart`. Das Profil auf dem iPhone bleibt gültig. |
-| „Unbekannter Hostname“ | Der aufgerufene Name fehlt in `hostnames`. Ergänzen, `serverdeck cert issue`, neu starten. |
+| „Unbekannter Hostname“ | Der aufgerufene Name fehlt in `hostnames`. Ergänzen, `serverdeck cert issue -new-ca`, beide Dienste neu starten und das neue Profil auf dem iPhone laden. Die alte Zertifizierungsstelle darf für neue Namen absichtlich nicht unterschreiben. |
 | Dienst startet nicht, `config check` meldet einen Fehler | Die Meldung nennt Feld und Grund. Unbekannte Felder sind absichtlich ein Fehler, damit Tippfehler auffallen. |
 | Helper startet nicht: „must belong to root“ | `chown root:serverdeck /usr/local/etc/serverdeck/serverdeck.json && chmod 640 /usr/local/etc/serverdeck/serverdeck.json`, das Verzeichnis gehört `root:wheel` mit `755`. |
 | Passwort vergessen | `serverdeck user passwd NAME` |

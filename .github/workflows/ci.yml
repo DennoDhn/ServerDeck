@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with: { go-version: "1.27.x" }
+        with: { go-version: "1.27.x", check-latest: true }
       - name: Format
         run: test -z "$(gofmt -l .)" || { gofmt -d .; exit 1; }
       - name: Module files
@@ -49,7 +49,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false, fetch-depth: 0 }
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with: { go-version: "1.27.x" }
+        with: { go-version: "1.27.x", check-latest: true }
       - name: Secret scan over the whole history
         run: |
           go install github.com/zricethezav/gitleaks/v8@v8.30.1
@@ -69,7 +69,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with: { go-version: "1.27.x" }
+        with: { go-version: "1.27.x", check-latest: true }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24 }
       - run: npm ci --prefix test/e2e
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with: { go-version: "1.27.x" }
+        with: { go-version: "1.27.x", check-latest: true }
       - run: sh test/freebsd/build.sh
       - uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
         with:
@@ -108,5 +108,23 @@ jobs:
           run: SD_DISPOSABLE=yes sh test/freebsd/system.sh "$PWD/build/dist" "$PWD/freebsd.txt" || true # the report comes back only after success
       - if: always()
         run: sh test/annotate.sh "FreeBSD ${{ matrix.release }}" freebsd.txt
+      - name: Result
+        run: grep -q ', 0 fehlgeschlagen$' freebsd.txt
+
+  freebsd-source:
+    # The path without a release archive: Go comes from pkg, the build runs on FreeBSD.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: "14.5"
+          mem: 4096
+          cpu: 4
+          run: SD_DISPOSABLE=yes sh test/freebsd/source.sh "$PWD/freebsd.txt" || true
+      - if: always()
+        run: sh test/annotate.sh "FreeBSD 14.5 aus Quelltext" freebsd.txt
       - name: Result
         run: grep -q ', 0 fehlgeschlagen$' freebsd.txt
