@@ -11,7 +11,7 @@ for v in 0.1.0 0.1.1 0.1.2; do
 	git archive HEAD | tar -x -C "build/src/$v"
 	echo $v >"build/src/$v/VERSION"
 	if [ $v = 0.1.2 ]; then
-		sed -i 's/return a.Run(ctx)/return errors.New("broken on purpose")/' "build/src/$v/cmd/serverdeck/main.go"
+		sed -i 's/return a.Run(ctx)/_ = a; return errors.New("broken on purpose")/' "build/src/$v/cmd/serverdeck/main.go"
 		grep -q 'broken on purpose' "build/src/$v/cmd/serverdeck/main.go"
 	fi
 	sh "build/src/$v/scripts/release.sh" $v >/dev/null
