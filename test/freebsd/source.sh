@@ -10,8 +10,9 @@ log=$(mktemp) || exit 2
 start=$(date +%s)
 stamp() { while read -r l; do echo "$(($(date +%s) - start)) s: $l"; done; }
 openssl rand -hex 16 >"$log.pw"
+# -f: without it, timeout(1) on FreeBSD waits for the daemons and kills them.
 # shellcheck disable=SC2009
-{ SERVERDECK_ADMIN=tester timeout 480 sh install.sh -y <"$log.pw" 2>&1; echo "Ende mit Code $?"; ps -axwwo pid,etime,time,wchan,command | grep -E 'go |pkg|compile|install' | cut -c1-160; } | stamp >"$log"
+{ SERVERDECK_ADMIN=tester timeout -f 240 sh install.sh -y <"$log.pw" 2>&1; echo "Ende mit Code $?"; ps -axwwo pid,etime,time,wchan,command | grep -E 'go |pkg|compile|install' | cut -c1-160; } | stamp >"$log"
 grep -q 'Ende mit Code 0' "$log"
 rc=$?
 {
