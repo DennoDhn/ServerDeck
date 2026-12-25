@@ -10,6 +10,7 @@ log=$(mktemp) || exit 2
 start=$(date +%s)
 stamp() { while read -r l; do echo "$(($(date +%s) - start)) s: $l"; done; }
 openssl rand -hex 16 >"$log.pw"
+# shellcheck disable=SC2009
 { SERVERDECK_ADMIN=tester timeout 480 sh install.sh -y <"$log.pw" 2>&1; echo "Ende mit Code $?"; ps -axwwo pid,etime,time,wchan,command | grep -E 'go |pkg|compile|install' | cut -c1-160; } | stamp >"$log"
 grep -q 'Ende mit Code 0' "$log"
 rc=$?
