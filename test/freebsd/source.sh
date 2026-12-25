@@ -8,7 +8,10 @@ report=$1
 cd "$(dirname "$0")/../.." || exit 2
 log=$(mktemp) || exit 2
 start=$(date +%s)
-openssl rand -hex 16 | SERVERDECK_ADMIN=tester sh install.sh -y >"$log" 2>&1
+stamp() { while read -r l; do echo "$(($(date +%s) - start)) s: $l"; done; }
+openssl rand -hex 16 >"$log.pw"
+{ SERVERDECK_ADMIN=tester timeout 480 sh install.sh -y <"$log.pw" 2>&1; echo "Ende mit Code $?"; ps -axwwo pid,etime,time,wchan,command | grep -E 'go |pkg|compile|install' | cut -c1-160; } | stamp >"$log"
+grep -q 'Ende mit Code 0' "$log"
 rc=$?
 {
 	echo "SYSTEM $(freebsd-version -u)"
