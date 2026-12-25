@@ -27,7 +27,7 @@ Das Konzept geht davon aus, dass
 |---|---|
 | Passwort raten | Argon2id, mindestens 12 Zeichen, fünf Versuche in fünf Minuten je Adresse und 50 insgesamt, optionaler Einmalcode, der nur einmal gilt |
 | Sitzung stehlen | Cookie mit `__Host-`, `Secure`, `HttpOnly` und `SameSite=Strict`; endet nach 30 Minuten ohne Nutzung und spätestens nach 12 Stunden; einzeln beendbar; ein neues Passwort beendet alle anderen |
-| Übernommene Sitzung | Eingriffe verlangen das Passwort erneut, die Bestätigung gilt fünf Minuten |
+| Übernommene Sitzung | Eingriffe verlangen das Passwort erneut, die Bestätigung gilt fünf Minuten. Eine frische Anmeldung zählt als Bestätigung |
 | CSRF und DNS-Rebinding | Token je Sitzung, Prüfung von `Origin` und `Sec-Fetch-Site`, Liste erlaubter Hostnamen |
 | XSS | Oberfläche setzt nur Text, nie HTML; CSP ohne `unsafe-inline` und `unsafe-eval`; Downloads immer als Anhang |
 | Pfadausbruch, symbolische Links | Zugriff über `os.Root` (`openat` je Pfadteil), Links werden angezeigt und nie verfolgt, `..` abgelehnt |
